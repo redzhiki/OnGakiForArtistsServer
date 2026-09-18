@@ -1,0 +1,91 @@
+@model OnGaki_Server.Areas.For_artists.ViewModel.ReleaseTrackSlotsViewModel
+@{ ViewData["Title"] = "Track slots"; }
+<h2>Track slots</h2>
+<partial name="_ReleaseMessages" />
+<a asp-area="For_artists" asp-controller="Albums" asp-action="Edit" asp-route-id="@Model.AlbumId" asp-route-artistId="@Model.ArtistId">Back to release</a>
+@if (Model.Slots.Count == 0)
+{
+    <p>No slots yet. Create one below; choosing a track is optional.</p>
+}
+<div class="row g-3 my-3">
+@foreach (var slot in Model.Slots)
+{
+    <div class="col-12"><div class="card"><div class="card-body">
+        <h5>@(slot.Track?.Title ?? slot.PlaceholderTitle ?? "Empty track slot")</h5>
+        <p>Disc: @slot.DiscNumber · Track: @slot.TrackNumber</p>
+        <p>Visible before release: @(slot.IsVisibleBeforeRelease ? "Yes" : "No") · Show title: @(slot.ShowTitleBeforeRealese ? "Yes" : "No")</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-area="For_artists" asp-controller="Albums" asp-action="TrackSlots"
+               asp-route-id="@Model.AlbumId" asp-route-artistId="@Model.ArtistId" asp-route-slotId="@slot.Id"
+               class="btn btn-primary">@(slot.TrackId.HasValue ? "Replace track" : "Choose track")</a>
+            @if (slot.TrackId.HasValue)
+            {
+                <form asp-area="For_artists" asp-controller="Albums" asp-action="SetSlotTrack"
+                      asp-route-id="@Model.AlbumId" asp-route-artistId="@Model.ArtistId" method="post">
+                    <input type="hidden" name="slotId" value="@slot.Id" />
+                    <button type="submit" class="btn btn-outline-secondary">Remove track from slot</button>
+                </form>
+            }
+        </div>
+        @if (Model.SelectedSlotId == slot.Id)
+        {
+            <form asp-area="For_artists" asp-controller="Albums" asp-action="TrackSlots"
+                  asp-route-id="@Model.AlbumId" method="get" class="d-flex gap-2 mt-3">
+                <input type="hidden" name="id" value="@Model.AlbumId" />
+                <input type="hidden" name="artistId" value="@Model.ArtistId" />
+                <input type="hidden" name="slotId" value="@slot.Id" />
+                <input type="search" name="search" value="@Model.Search" aria-label="Search tracks" placeholder="Title or slug" class="form-control" />
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a asp-area="For_artists" asp-controller="Albums" asp-action="TrackSlots" asp-route-id="@Model.AlbumId"
+                   asp-route-artistId="@Model.ArtistId" class="btn btn-outline-secondary">Close</a>
+            </form>
+            <p class="text-muted">Published tracks and tracks by the selected artist. Click a result to assign it to this slot. Up to 20 matches.</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Search) && Model.SearchResults.Count == 0)
+            {
+                <p>No tracks found.</p>
+            }
+            @foreach (var track in Model.SearchResults)
+            {
+                <form asp-area="For_artists" asp-controller="Albums" asp-action="SetSlotTrack"
+                      asp-route-id="@Model.AlbumId" asp-route-artistId="@Model.ArtistId" method="post">
+                    <input type="hidden" name="slotId" value="@slot.Id" />
+                    <input type="hidden" name="trackId" value="@track.Id" />
+                    <button type="submit" class="list-group-item list-group-item-action"><strong>@track.Title</strong> — @track.Slug</button>
+                </form>
+            }
+        }
+    </div></div></div>
+}
+</div>
+<h3>Add track slot</h3>
+<form asp-area="For_artists" asp-controller="Albums" asp-action="TrackSlot"
+      asp-route-id="@Model.AlbumId" asp-route-artistId="@Model.ArtistId" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Input.DiskNumber" class="form-label"></label>
+        <input asp-for="Input.DiskNumber" type="number" min="1" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.TrackNumber" class="form-label"></label>
+        <input asp-for="Input.TrackNumber" type="number" min="1" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.PlaceholderTitle" class="form-label"></label>
+        <input asp-for="Input.PlaceholderTitle" class="form-control" />
+    </div>
+    <div class="form-check">
+        <input asp-for="Input.IsVisibleBefore" class="form-check-input" />
+        <label asp-for="Input.IsVisibleBefore" class="form-check-label">Visible before release</label>
+    </div>
+    <div class="form-check">
+        <input asp-for="Input.ShowTitleBeforeRelease" class="form-check-input" />
+        <label asp-for="Input.ShowTitleBeforeRelease" class="form-check-label">Show title before release</label>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.VisibleFrom" class="form-label"></label>
+        <input asp-for="Input.VisibleFrom" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+        <p class="text-muted">Optional. Time zone: @TimeZoneInfo.Local.Id.</p>
+    </div>
+    <button type="submit" class="btn btn-primary">Add track slot</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

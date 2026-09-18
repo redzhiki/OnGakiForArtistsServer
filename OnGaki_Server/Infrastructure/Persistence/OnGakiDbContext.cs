@@ -59,7 +59,7 @@ public partial class OnGakiDbContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseNpgsql("Host=localhost; Port=5432; Database=OnGakiDB; Username=postgres; Password=1245;");
+        => optionsBuilder.UseNpgsql("Host=100.85.108.64; Port=5432; Database=OnGakiDB; Username=postgres; Password=1245;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

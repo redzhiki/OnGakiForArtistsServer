@@ -1,0 +1,11 @@
+@model OnGaki_Server.Areas.For_artists.ViewModel.ReleaseViewModel
+@inject OnGaki_Server.Context.ICurrentArtist CurrentArtist
+@{ ViewData["Title"] = "Create release"; }
+<h2>Create release</h2>
+<a asp-area="For_artists" asp-controller="Albums" asp-action="Index" asp-route-artistId="@CurrentArtist.Id">Back to releases</a>
+<form asp-area="For_artists" asp-controller="Albums" asp-action="Create" asp-route-artistId="@CurrentArtist.Id"
+      method="post" enctype="multipart/form-data" class="mt-3">
+    <partial name="_ReleaseFields" model="Model" />
+    <button type="submit" class="btn btn-primary">Create release</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

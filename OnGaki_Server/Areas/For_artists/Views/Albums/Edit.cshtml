@@ -1,0 +1,36 @@
+@model OnGaki_Server.Areas.For_artists.ViewModel.ReleaseViewModel
+@inject OnGaki_Server.Context.ICurrentArtist CurrentArtist
+@{ ViewData["Title"] = "Edit release"; }
+<h2>Edit release: @Model.Title</h2>
+<partial name="_ReleaseMessages" />
+<a asp-area="For_artists" asp-controller="Albums" asp-action="Index" asp-route-artistId="@CurrentArtist.Id">Back to releases</a>
+<div class="d-flex flex-wrap gap-2 my-3">
+<a class="btn btn-primary"
+    asp-controller="Albums"
+    asp-action="Artists"
+    asp-area="For_artists"
+    asp-route-id="@Model.Id"
+    asp-route-artistId="@CurrentArtist.Id">Add artists</a>
+<a class="btn btn-primary"
+    asp-controller="Albums"
+    asp-action="TrackSlots"
+    asp-area="For_artists"
+    asp-route-artistId="@CurrentArtist.Id"
+    asp-route-id="@Model.Id">Add tracks</a>
+<a class="btn btn-primary"
+   asp-area="For_artists"
+   asp-controller="Albums"
+   asp-action="CountryExclusions"
+   asp-route-id="@Model.Id"
+   asp-route-artistId="@CurrentArtist.Id">Country exclusions</a>
+</div>
+@if (!string.IsNullOrEmpty(Model.ExistingCoverPath))
+{
+    <img src="@Model.ExistingCoverPath" alt="Current release cover" class="img-thumbnail mb-3" style="max-width: 180px;" />
+}
+<form asp-area="For_artists" asp-controller="Albums" asp-action="Edit"
+      asp-route-id="@Model.Id" asp-route-artistId="@CurrentArtist.Id" method="post" enctype="multipart/form-data">
+    <partial name="_ReleaseFields" model="Model" />
+    <button type="submit" class="btn btn-primary">Save changes</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -15,6 +15,6 @@ namespace OnGaki_Server.Controllers.ViewModel
 
         [Display(Name = "Remember me")]
         public bool RemeberMe { get; set; }
-        public string ReturnUrl { get; set; }
+        public string? ReturnUrl { get; set; }
     }
 }

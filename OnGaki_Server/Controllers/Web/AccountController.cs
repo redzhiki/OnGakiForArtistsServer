@@ -18,7 +18,7 @@ namespace OnGaki_Server.Controllers.Web
 
         [HttpGet]
         [AllowAnonymous]
-        public IActionResult Index(string returnUrl = null)
+        public IActionResult Login(string? returnUrl = null)
         {
             return View(new LoginViewModel { ReturnUrl = returnUrl });
         }
@@ -33,9 +33,9 @@ namespace OnGaki_Server.Controllers.Web
 
             var result = await _accountService.ValidateUser(model.Email, model.Password);
 
-            if (result.IsSuccess)
+            if (!result.IsSuccess)
             {
-                ModelState.AddModelError(string.Empty, "Invaliid email or password");
+                ModelState.AddModelError(string.Empty, "Invalid email or password");
                 return View(model);
             }
 
@@ -43,7 +43,7 @@ namespace OnGaki_Server.Controllers.Web
 
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "Invaliid email or password");
+                ModelState.AddModelError(string.Empty, "Invalid email or password");
                 return View(model);
             }
 
@@ -70,7 +70,7 @@ namespace OnGaki_Server.Controllers.Web
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
                 return Redirect(model.ReturnUrl);
 
-            return RedirectToAction("index", "Home");
+            return RedirectToAction("Index", "ArtistMembers", new { area = "For_artists" });
         }
 
         [HttpPost]
@@ -84,7 +84,9 @@ namespace OnGaki_Server.Controllers.Web
         [AllowAnonymous]
         public IActionResult AccessDenied()
         {
-            return View();
+            return StatusCode(
+                StatusCodes.Status403Forbidden,
+                "You are not a member of the management team for the nano-artist.");
         }
     }
 }

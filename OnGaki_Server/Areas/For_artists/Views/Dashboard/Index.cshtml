@@ -1,0 +1,30 @@
+﻿@model OnGaki_Server.Infrastructure.Persistence.ArtistMember
+
+<div class="text-center">
+   <h2>Welcome</h2>
+</div>
+<h3>Manage: @Model.Artist.Name</h3>
+
+<div>
+   <span>
+      <a class="btn btn-primary" 
+         asp-area="For_artists"
+         asp-controller="Albums"
+         asp-route-artistId="@Model.ArtistId"
+         asp-action="Create">Add release</a>
+      <a class="btn btn-primary" 
+         asp-area="For_artists"
+         asp-controller="Albums" 
+         asp-action="Index"
+         asp-route-artistId="@Model.ArtistId">All releases</a>
+      <a class="btn btn-primary">Edit profile</a>
+   </span>
+</div>
+
+<div>
+   <a asp-area="For_artists"
+      asp-controller="ArtistMembers"
+      asp-action="Index"
+      class="btn">Change artist</a>
+</div>
+

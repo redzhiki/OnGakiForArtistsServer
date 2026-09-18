@@ -1,0 +1,94 @@
+@using OnGaki_Server.Areas.For_artists.ViewModel
+@model ReleaseViewModel
+<p class="text-muted">Dates and times use the server time zone: @TimeZoneInfo.Local.Id. Leave optional dates blank if not set.</p>
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control"/>
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Slug" class="form-label"></label>
+        <input asp-for="Slug" class="form-control"/>
+        <span asp-validation-for="Slug" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AlbumType" class="form-label"></label>
+        <select asp-for="AlbumType" 
+            asp-items="Html.GetEnumSelectList<AlbumType>()"
+            class="form-select">
+            <option value="">Choose type of release</option>
+        </select>
+        <span asp-validation-for="AlbumType" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ReleaseAt" class="form-label">
+            Release date and time
+        </label>
+
+        <input asp-for="ReleaseAt"
+            type="datetime-local"
+            asp-format="{0:yyyy-MM-ddTHH:mm}"
+            step="60"
+            class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PublishedAt" class="form-label">
+            Published date and time
+        </label>
+
+        <input asp-for="PublishedAt"
+            type="datetime-local"
+            asp-format="{0:yyyy-MM-ddTHH:mm}"
+            class="form-control" />
+
+        <span asp-validation-for="PublishedAt"
+            class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="VisibleFrom" class="form-label">
+            Visible from
+        </label>
+
+        <input asp-for="VisibleFrom"
+            type="datetime-local"
+            asp-format="{0:yyyy-MM-ddTHH:mm}"
+            step="60"
+            class="form-control" />
+
+        <span asp-validation-for="VisibleFrom"
+            class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">
+            Release description
+        </label>
+
+        <textarea asp-for="Description"
+            class="form-control"
+            rows="6"
+            placeholder="Describe the release..."></textarea>
+
+            <span asp-validation-for="Description"
+                class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Cover" class="form-label"></label>
+
+        <input asp-for="Cover"
+               type="file"
+               accept="image/jpeg,image/png"
+               class="form-control" />
+
+        <span asp-validation-for="Cover"
+              class="text-danger"></span>
+    </div>
+
+<p class="text-muted">Cover: square JPG or PNG, up to 5 MB and 5000 × 5000 pixels. When editing, leave this empty to keep the current cover. After a validation error, select the file again.</p>

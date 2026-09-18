@@ -1,0 +1,134 @@
+@using OnGaki_Server.Context
+@using OnGaki_Server.Infrastructure.Persistence
+@model OnGaki_Server.Areas.For_artists.ViewModel.ReleaseArtistsViewModel
+
+@inject ICurrentArtist CurrentArtist
+
+<partial name="_ReleaseMessages" />
+<h2>Release artists: @Model.AlbumTitle</h2>
+
+<a asp-area="For_artists" asp-controller="Albums" asp-action="Edit"
+   asp-route-id="@Model.AlbumId" asp-route-artistId="@Model.CurrentArtistId">Back to release</a>
+
+<form asp-area="For_artists"
+      asp-controller="Albums"
+      asp-action="Artists"
+      asp-route-id="@Model.AlbumId"
+      method="get"
+      class="d-flex gap-2 mb-3">
+
+    <input type="hidden" name="id" value="@Model.AlbumId" />
+    <input type="hidden"
+           name="artistId"
+           value="@Model.CurrentArtistId" />
+
+    <label for="artist-search" class="visually-hidden">Name or slug artist</label>
+    <input id="artist-search" type="search"
+           name="search"
+           value="@Model.Search"
+           placeholder="Name or slug"
+           class="form-control" />
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+    <a asp-area="For_artists" asp-controller="Albums" asp-action="Artists"
+       asp-route-id="@Model.AlbumId" asp-route-artistId="@Model.CurrentArtistId"
+       class="btn btn-outline-secondary">Reset</a>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.Search))
+{
+    <h3>Search results</h3>
+    @if (Model.SearchResults.Count == 0)
+    {
+        <p>No artists found for “@Model.Search”.</p>
+        <div>
+            <div>
+                <a
+                    asp-area="For_artists"
+                    asp-controller="Artists"
+                    asp-action="Unverified"
+                    asp-route-artistId="@Model.CurrentArtistId">Add artist</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">Up to 10 matches shown. Refine your query if necessary.</p>
+        <div class="row g-3 mb-4">
+            @foreach (var artist in Model.SearchResults)
+            {
+                <form asp-area="For_artists"
+                    asp-controller="Albums"
+                    asp-action="AddArtist"
+                    asp-route-id="@Model.AlbumId"
+                    asp-route-artistId="@Model.CurrentArtistId"
+                    method="post"
+                    class="d-flex flex-wrap align-items-center gap-2">
+
+                    <input type="hidden"
+                        name="selectedArtistId"
+                        value="@artist.Id" />
+
+                    <input type="hidden"
+                        name="search"
+                        value="@Model.Search" />
+
+                    <span>@artist.Name</span>
+
+                    <select name="artistRole"
+                            class="form-select"
+                            aria-label="Artist role">
+                        <option value="primary">Primary</option>
+                        <option value="featured">Featured</option>
+                        <option value="producer">Producer</option>
+                    </select>
+
+                    <input type="number"
+                        name="position"
+                        value="1"
+                        min="1"
+                        required
+                        aria-label="Position of artist"
+                        class="form-control"
+                        style="width: 90px;" />
+
+                    <button type="submit" class="btn btn-primary">
+                        Add
+                    </button>
+                </form>
+            }
+        </div>
+    }
+}
+
+<h3>Release contributors</h3>
+
+<div>
+    @if (Model.Members.Count == 0){
+        <p>No artists have been added yet.</p>
+    }
+    else{
+        <div class="row g-3">
+            @foreach (var artist in Model.Members)
+            {
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body release-card">
+                            <img src="@artist.Artist.AvatarPath"
+                                alt="Avatar artist @artist.Artist.Name"
+                                class="cover-image" />
+
+                            <h5>@artist.Artist.Name</h5>
+
+                            <p>@artist.Artist.Slug</p>
+                            <p>Role @artist.ArtistRole</p>
+                            <p>Order @artist.Position</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

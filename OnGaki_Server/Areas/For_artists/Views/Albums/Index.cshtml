@@ -1,0 +1,53 @@
+@using OnGaki_Server.Context
+@using OnGaki_Server.Infrastructure.Persistence
+
+@model List<OnGaki_Server.Infrastructure.Persistence.Album>
+
+@inject ICurrentArtist CurrentArtist
+
+<h2>Releases</h2>
+<partial name="_ReleaseMessages" />
+<a asp-area="For_artists" asp-controller="Albums" asp-action="Create" asp-route-artistId="@CurrentArtist.Id" class="btn btn-primary mb-3">Create release</a>
+<form asp-area="For_artists" asp-controller="Albums" asp-action="Index" method="get" class="d-flex gap-2 mb-3">
+    <input type="hidden" name="artistId" value="@CurrentArtist.Id" />
+    <input type="search" name="search" value="@ViewData["Search"]" aria-label="Search releases" placeholder="Title or slug" class="form-control" />
+    <button class="btn btn-primary" type="submit">Search</button>
+    <a asp-area="For_artists" asp-controller="Albums" asp-action="Index" asp-route-artistId="@CurrentArtist.Id" class="btn btn-outline-secondary">Reset</a>
+</form>
+
+@if (Model.Count == 0){
+    <p>No releases found for this artist.</p>
+}
+else{
+    <div class="row g-3">
+        @foreach (var release in Model)
+        {
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body release-card">
+                        @if (!string.IsNullOrEmpty(release.CoverPath))
+                        {
+                        <img src="@release.CoverPath"
+                            alt="Cover for @release.Title"
+                            class="cover-image" />
+                        }
+
+                        <h5>@release.Title</h5>
+
+                        <p>@release.Slug</p>
+                        <p>@release.UpdatedAt.ToLocalTime()</p>
+                        <p>@release.Status</p>
+                        <a asp-area="For_artists"
+                            asp-controller="Albums"
+                            asp-action="Edit"
+                            asp-route-id="@release.Id"
+                            asp-route-artistId="@CurrentArtist.Id"
+                            class="btn btn-primary">
+                                Edit
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

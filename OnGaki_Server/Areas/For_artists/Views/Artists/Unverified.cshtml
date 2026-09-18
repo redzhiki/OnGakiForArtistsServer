@@ -1,0 +1,29 @@
+@using OnGaki_Server.Context
+@using OnGaki_Server.Areas.For_artists.ViewModel
+
+@model ArtistViewModel
+
+@inject ICurrentArtist CurrentArtist
+
+<h2>Createing unverified artist</h2>
+
+<form asp-asp-controller="Artists"
+    asp-action="Unverified"
+    asp-controller="Artists"
+    asp-route-artistId='@CurrentArtist.Id'
+    method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Slug" class="form-label"></label>
+        <input asp-for="Slug" class="form-controll" />
+        <span asp-validation-for="Slug" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Create</button>
+</form>
