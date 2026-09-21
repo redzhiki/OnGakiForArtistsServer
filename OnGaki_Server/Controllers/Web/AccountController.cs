@@ -37,6 +37,7 @@ namespace OnGaki_Server.Controllers.Web
             {
                 ModelState.AddModelError(string.Empty, "Invalid email or password");
                 return View(model);
+                
             }
 
             var user = result.Value;

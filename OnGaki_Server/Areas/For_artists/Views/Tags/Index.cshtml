@@ -1,0 +1,48 @@
+@model List<OnGaki_Server.Infrastructure.Persistence.Tag>
+@inject OnGaki_Server.Context.ICurrentArtist CurrentArtist
+@{
+    ViewData["Title"] = "Tags";
+}
+<h2>Tags</h2>
+<partial name="/Areas/For_artists/Views/Tracks/_Messages.cshtml" />
+<a asp-area="For_artists" asp-controller="Tracks" asp-action="Index" asp-route-artistId="@CurrentArtist.Id">Back to tracks</a>
+<a asp-area="For_artists" asp-controller="Tags" asp-action="Create" asp-route-artistId="@CurrentArtist.Id" class="btn btn-primary">Create tag</a>
+<form asp-area="For_artists" asp-controller="Tags" asp-action="Index" method="get" class="d-flex gap-2 my-3">
+    <input type="hidden" name="artistId" value="@CurrentArtist.Id" />
+    <input name="search" type="search" value="@ViewData["Search"]" placeholder="Name or slug" aria-label="Search tags" class="form-control" />
+    <select name="tagType" aria-label="Tag type" class="form-select w-auto">
+        <option value="">All types</option>
+        @foreach (var type in (IEnumerable<string>)ViewData["TagTypes"]!)
+        {
+            <option value="@type" selected="@(type == ViewData["TagType"] as string)">@type</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a asp-action="Index" asp-route-artistId="@CurrentArtist.Id" class="btn btn-outline-secondary">Reset</a>
+</form>
+@if (Model.Count == 0)
+{
+    <p>No tags found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Type</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Slug</td>
+                    <td>@item.TagType</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

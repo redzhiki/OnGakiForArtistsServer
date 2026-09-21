@@ -1,0 +1,41 @@
+@model List<OnGaki_Server.Infrastructure.Persistence.Contributor>
+@inject OnGaki_Server.Context.ICurrentArtist CurrentArtist
+@{
+    ViewData["Title"] = "Contributors";
+}
+<h2>Contributors</h2>
+<partial name="/Areas/For_artists/Views/Tracks/_Messages.cshtml" />
+<a asp-area="For_artists" asp-controller="Tracks" asp-action="Index" asp-route-artistId="@CurrentArtist.Id">Back to tracks</a>
+<a asp-area="For_artists" asp-controller="Contributors" asp-action="Create" asp-route-artistId="@CurrentArtist.Id" class="btn btn-primary">Create contributor</a>
+<form asp-area="For_artists" asp-controller="Contributors" asp-action="Index" method="get" class="d-flex gap-2 my-3">
+    <input type="hidden" name="artistId" value="@CurrentArtist.Id" />
+    <input name="search" type="search" value="@ViewData["Search"]" placeholder="Search by name" aria-label="Search contributors" class="form-control" />
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+@if (string.IsNullOrWhiteSpace(ViewData["Search"] as string))
+{
+    <p>Enter a name to find a contributor, or create a new one.</p>
+}
+else if (Model.Count == 0)
+{
+    <p>No contributors found.</p>
+}
+else
+{
+    <p class="text-muted">Showing up to 50 matches. Refine your search if needed.</p>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

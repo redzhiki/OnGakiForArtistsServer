@@ -12,15 +12,24 @@ namespace OnGaki_Server.Areas.For_artists.Controllers
 {
     [Area("For_artists")]
     [Authorize(Policy = ArtistPolicies.Acces)]
-    public class ArtistsController : Controller
+    public partial class ArtistsController : Controller
     {
         private readonly OnGakiDbContext _db;
         private readonly ICurrentArtist _currentArtist;
 
-        public ArtistsController(OnGakiDbContext db, ICurrentArtist currentArtist)
+        private readonly IWebHostEnvironment _env;
+        private readonly ILogger<ArtistsController> _logger;
+
+        public ArtistsController(
+            OnGakiDbContext db,
+            ICurrentArtist currentArtist,
+            IWebHostEnvironment env,
+            ILogger<ArtistsController> logger)
         {
             _db = db;
             _currentArtist = currentArtist;
+            _env = env;
+            _logger = logger;
         }
 
         public IActionResult Index()

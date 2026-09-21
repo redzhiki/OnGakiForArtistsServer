@@ -13,13 +13,13 @@ namespace OnGaki_Server.Infrastructure.Security
         {
             var claims = new List<Claim>
             {
-                new Claim("id", user.Id.ToString()),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim("email", user.Email),
                 new Claim("phone", user.Phone),
-                new Claim("username", user.Username),
-                new Claim("roleId", user.RoleId.ToString()),
-                new Claim("countryCode", user.CountryCode),
-                new Claim("avatarPath", user.AvatarPath)
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim("role", user.Role.Name.ToString() ?? string.Empty),
+                new Claim("countryCode", user.CountryCode ?? string.Empty),
+                new Claim("avatarPath", user.AvatarPath ?? string.Empty)
             };
             var jwtToken = new JwtSecurityToken(
                 expires: DateTime.UtcNow.Add(TimeSpan.FromDays(14)),

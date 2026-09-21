@@ -3,6 +3,7 @@ using OnGaki_Server.Context;
 using OnGaki_Server.Infrastructure.Persistence;
 using OnGaki_Server.Infrastructure.Security;
 using OnGaki_Server.Infrastructure.Security.ArtistAccess;
+using OnGaki_Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,9 @@ builder.Services.AddArtistAuthorization();
 
 builder.Services.AddHttpContextAccessor();
 
+//controller services
+builder.Services.AddScoped<IAlbumService, AlbumService>();
+
 builder.Services.Configure<AuthSettings>(
     builder.Configuration.GetSection("AuthSettings"));
 
@@ -30,6 +34,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
     });
+
+
+//builder.Services.AddAuth(builder.Configuration);
+    
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

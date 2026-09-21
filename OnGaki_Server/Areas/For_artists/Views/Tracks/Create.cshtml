@@ -1,5 +1,43 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model OnGaki_Server.Areas.For_artists.ViewModel.TrackCreateViewModel
+@inject OnGaki_Server.Context.ICurrentArtist CurrentArtist
 @{
+    ViewData["Title"] = "Upload track";
+}
+<h2>Upload track</h2>
+<a asp-area="For_artists" asp-controller="Tracks" asp-action="Index" asp-route-artistId="@CurrentArtist.Id">Back to tracks</a>
+<p>The track will be created as a draft, with the selected artist as the primary artist.</p>
+<form asp-area="For_artists" asp-controller="Tracks" asp-action="Create" asp-route-artistId="@CurrentArtist.Id" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="All" class="text-danger">
+    </div>
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Slug" class="form-label"></label>
+        <input asp-for="Slug" class="form-control" />
+        <span asp-validation-for="Slug" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsExplicit" class="form-check-input" />
+        <label asp-for="IsExplicit" class="form-check-label"></label>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ReleaseAt" class="form-label"></label>
+        <input asp-for="ReleaseAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+        <span asp-validation-for="ReleaseAt" class="text-danger"></span>
+        <p class="text-muted">Optional. Time zone: @TimeZoneInfo.Local.Id.</p>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Audio" class="form-label"></label>
+        <input asp-for="Audio" type="file" accept=".mp3,.flac" class="form-control" />
+        <span asp-validation-for="Audio" class="text-danger"></span>
+        <p class="text-muted">MP3 or FLAC, up to 100 MB. After a validation error, select the file again.</p>
+    </div>
+    <button type="submit" class="btn btn-primary">Create track</button>
+</form>
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
 }

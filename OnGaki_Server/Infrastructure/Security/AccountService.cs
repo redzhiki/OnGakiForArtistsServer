@@ -71,7 +71,9 @@ namespace OnGaki_Server.Infrastructure.Security
             {
                 try
                 {
-                    User userLogin = await db.Users.FirstAsync(u => u.Email == email);
+                    User userLogin = await db.Users
+                        .Include(u => u.Role)
+                        .FirstAsync(u => u.Email == email);
                     if (userLogin == null)
                     {
                         return Result<string>

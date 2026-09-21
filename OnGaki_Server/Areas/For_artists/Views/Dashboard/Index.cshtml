@@ -17,7 +17,12 @@
          asp-controller="Albums" 
          asp-action="Index"
          asp-route-artistId="@Model.ArtistId">All releases</a>
-      <a class="btn btn-primary">Edit profile</a>
+      <a class="btn btn-primary" asp-area="For_artists" asp-controller="Tracks" asp-action="Index" asp-route-artistId="@Model.ArtistId">Tracks</a>
+      <a class="btn btn-primary" asp-area="For_artists" asp-controller="Tracks" asp-action="Create" asp-route-artistId="@Model.ArtistId">Upload track</a>
+      @if (Model.CanEditProfile)
+      {
+         <a class="btn btn-primary" asp-area="For_artists" asp-controller="Artists" asp-action="Edit" asp-route-artistId="@Model.ArtistId">Edit profile</a>
+      }
    </span>
 </div>
 

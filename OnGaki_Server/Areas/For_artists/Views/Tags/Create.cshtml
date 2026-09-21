@@ -1,0 +1,35 @@
+@model OnGaki_Server.Areas.For_artists.ViewModel.TagCreateViewModel
+@inject OnGaki_Server.Context.ICurrentArtist CurrentArtist
+@{
+    ViewData["Title"] = "Create tag";
+}
+<h2>Create tag</h2>
+@if (Model.TrackId.HasValue)
+{
+    <a asp-area="For_artists" asp-controller="Tracks" asp-action="Edit" asp-route-id="@Model.TrackId" asp-route-artistId="@CurrentArtist.Id">Back to track</a>
+}
+else
+{
+    <a asp-area="For_artists" asp-controller="Tags" asp-action="Index" asp-route-artistId="@CurrentArtist.Id">Back to tags</a>
+}
+<form asp-area="For_artists" asp-controller="Tags" asp-action="Create" asp-route-artistId="@CurrentArtist.Id" method="post" class="mt-3">
+    <input asp-for="TrackId" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger">
+    </div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Slug" class="form-label"></label>
+        <input asp-for="Slug" class="form-control" />
+        <span asp-validation-for="Slug" class="text-danger"></span>
+    </div>
+    <p class="text-muted">New tags use the type "custom".</p>
+    <button type="submit" class="btn btn-primary">Create tag</button>
+</form>
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

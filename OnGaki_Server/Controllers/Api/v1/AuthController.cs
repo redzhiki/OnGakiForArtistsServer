@@ -47,7 +47,7 @@ namespace OnGaki_Server.Controllers.Api.v1
         {
             try
             {
-                var result = await accountService.Login(request.Login, request.Password);
+                var result = await accountService.Login(request.Email, request.Password);
 
                 if (!result.IsSuccess)
                 {

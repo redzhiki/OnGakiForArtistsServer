@@ -8,10 +8,14 @@ public static class AudioUploadValidator
     public static async Task<string?> ValidateAsync(IFormFile file, CancellationToken cancellationToken = default)
     {
         if (file.Length == 0 || file.Length > MaxBytes)
+        {
             return "Choose a non-empty audio file up to 100 MB.";
+        }
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (extension is not (".mp3" or ".flac"))
+        {
             return "Only MP3 and FLAC files are allowed.";
+        }
         await using var stream = file.OpenReadStream();
         var header = new byte[42];
         var length = await ReadAsync(stream, header, cancellationToken);
@@ -27,17 +31,25 @@ public static class AudioUploadValidator
         if (length >= 10 && header.AsSpan(0, 3).SequenceEqual("ID3"u8))
         {
             if (header[3] is < 2 or > 4 || header.AsSpan(6, 4).ToArray().Any(b => b >= 128))
+            {
                 return "The MP3 metadata header is invalid.";
+            }
             var size = (header[6] << 21) | (header[7] << 14) | (header[8] << 7) | header[9];
             var offset = 10L + size + (header[3] == 4 && (header[5] & 0x10) != 0 ? 10 : 0);
-            if (offset + 4 > file.Length) return "The MP3 file contains no audio frames.";
+            if (offset + 4 > file.Length)
+            {
+                return "The MP3 file contains no audio frames.";
+            }
             // Reopen because the buffered header may already contain part of the first frame.
             await using var audio = file.OpenReadStream();
             var buffer = new byte[8192];
             while (offset > 0)
             {
                 var read = await audio.ReadAsync(buffer.AsMemory(0, (int)Math.Min(offset, buffer.Length)), cancellationToken);
-                if (read == 0) return "The MP3 file is incomplete.";
+                if (read == 0)
+                {
+                    return "The MP3 file is incomplete.";
+                }
                 offset -= read;
             }
             length = await ReadAsync(audio, header.AsMemory(0, 4), cancellationToken);
@@ -55,7 +67,10 @@ public static class AudioUploadValidator
         while (total < buffer.Length)
         {
             var count = await stream.ReadAsync(buffer[total..], token);
-            if (count == 0) break;
+            if (count == 0)
+            {
+                break;
+            }
             total += count;
         }
         return total;

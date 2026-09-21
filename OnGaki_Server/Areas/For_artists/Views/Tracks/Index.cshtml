@@ -1,5 +1,53 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model List<OnGaki_Server.Infrastructure.Persistence.Track>
+@inject OnGaki_Server.Context.ICurrentArtist CurrentArtist
 @{
+    ViewData["Title"] = "Tracks";
+}
+<h2>Tracks</h2>
+<partial name="_Messages" />
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-area="For_artists" asp-controller="Dashboard" asp-action="Index" asp-route-artistId="@CurrentArtist.Id">Back to dashboard</a>
+    <a asp-area="For_artists" asp-controller="Tracks" asp-action="Create" asp-route-artistId="@CurrentArtist.Id" class="btn btn-primary">Upload track</a>
+    <a asp-area="For_artists" asp-controller="Contributors" asp-action="Index" asp-route-artistId="@CurrentArtist.Id" class="btn btn-outline-secondary">Contributors</a>
+    <a asp-area="For_artists" asp-controller="Tags" asp-action="Index" asp-route-artistId="@CurrentArtist.Id" class="btn btn-outline-secondary">Tags</a>
+</div>
+<form asp-area="For_artists" asp-controller="Tracks" asp-action="Index" method="get" class="d-flex gap-2 mb-3">
+    <input type="hidden" name="artistId" value="@CurrentArtist.Id" />
+    <input type="search" name="search" value="@ViewData["Search"]" placeholder="Title or slug" aria-label="Search tracks" class="form-control" />
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a asp-area="For_artists" asp-controller="Tracks" asp-action="Index" asp-route-artistId="@CurrentArtist.Id" class="btn btn-outline-secondary">Reset</a>
+</form>
+@if (Model.Count == 0)
+{
+    <p>No tracks found for this artist.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Slug</th>
+                    <th>Status</th>
+                    <th>Explicit</th>
+                    <th>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var track in Model)
+                {
+                    <tr>
+                        <td>@track.Title</td>
+                        <td>@track.Slug</td>
+                        <td>@track.Status</td>
+                        <td>@(track.IsExlicit ? "Yes" : "No")</td>
+                        <td><a asp-area="For_artists" asp-controller="Tracks" asp-action="Edit" asp-route-id="@track.Id" asp-route-artistId="@CurrentArtist.Id" class="btn btn-primary">Manage</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

@@ -1,5 +1,156 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model OnGaki_Server.Areas.For_artists.ViewModel.ArtistProfileViewModel
 @{
+    ViewData["Title"] = "Edit artist profile";
+}
+<h2>Edit profile: @Model.Name</h2>
+<a asp-area="For_artists" asp-controller="Dashboard" asp-action="Index" asp-route-artistId="@Model.ArtistId">Back to dashboard</a>
+@if (TempData["ProfileSuccess"] is string success)
+{
+    <div class="alert alert-success mt-3" role="status">@success</div>
+}
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<section class="mt-4" aria-labelledby="profile-heading">
+    <h3 id="profile-heading">Profile</h3>
+    <form asp-area="For_artists" asp-controller="Artists" asp-action="Edit" asp-route-artistId="@Model.ArtistId" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label asp-for="Profile.Slug" class="form-label"></label>
+            <input asp-for="Profile.Slug" class="form-control" />
+            <span asp-validation-for="Profile.Slug" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Profile.Description" class="form-label"></label>
+            <textarea asp-for="Profile.Description" rows="5" class="form-control"></textarea>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                @if (!string.IsNullOrEmpty(Model.AvatarPath))
+                {
+                    <img src="@Model.AvatarPath" alt="Current artist avatar" class="img-fluid rounded d-block mb-2" style="max-height: 200px;" />
+                }
+                <label asp-for="Profile.Avatar" class="form-label"></label>
+                <input asp-for="Profile.Avatar" type="file" accept=".jpg,.jpeg,.png" class="form-control" />
+                <span asp-validation-for="Profile.Avatar" class="text-danger"></span>
+                <p class="form-text">Square (1:1), for example 800 x 800 pixels.</p>
+            </div>
+            <div class="col-md-8">
+                @if (!string.IsNullOrEmpty(Model.HeaderPath))
+                {
+                    <img src="@Model.HeaderPath" alt="Current artist header" class="img-fluid rounded d-block mb-2" style="max-height: 200px;" />
+                }
+                <label asp-for="Profile.Header" class="form-label"></label>
+                <input asp-for="Profile.Header" type="file" accept=".jpg,.jpeg,.png" class="form-control" />
+                <span asp-validation-for="Profile.Header" class="text-danger"></span>
+                <p class="form-text">Landscape (16:9), for example 1920 x 1080 pixels.</p>
+            </div>
+        </div>
+        <p class="text-muted">JPG or PNG, up to 5 MB and 5000 x 5000 pixels each. Leave files empty to keep the current images. Select files again after a validation error.</p>
+        <button type="submit" class="btn btn-primary">Save profile</button>
+    </form>
+</section>
+
+<section class="mt-4" aria-labelledby="gallery-heading">
+    <h3 id="gallery-heading">Gallery</h3>
+    @if (Model.GalleryImages.Count == 0)
+    {
+        <p>No gallery images yet.</p>
+    }
+    <div class="row g-3">
+        @foreach (var image in Model.GalleryImages)
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <img src="@image.ImagePath" alt="@(image.Title ?? "Artist gallery image")" class="card-img-top" loading="lazy" style="height: 220px; object-fit: contain;" />
+                    <div class="card-body">
+                        <h4 class="h6">@image.Title</h4>
+                        <p>@image.Description</p>
+                        <p class="text-muted">Position: @image.Position</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <h4 class="h5 mt-3">Add gallery image</h4>
+    <form asp-area="For_artists" asp-controller="Artists" asp-action="AddGalleryImage" asp-route-artistId="@Model.ArtistId" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label asp-for="Gallery.Image" class="form-label"></label>
+            <input asp-for="Gallery.Image" type="file" accept=".jpg,.jpeg,.png" class="form-control" />
+            <span asp-validation-for="Gallery.Image" class="text-danger"></span>
+            <p class="form-text">JPG or PNG, up to 5 MB and 5000 x 5000 pixels. Any aspect ratio.</p>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Gallery.Title" class="form-label"></label>
+            <input asp-for="Gallery.Title" class="form-control" />
+            <span asp-validation-for="Gallery.Title" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Gallery.Description" class="form-label"></label>
+            <textarea asp-for="Gallery.Description" rows="3" class="form-control"></textarea>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Gallery.Position" class="form-label"></label>
+            <input asp-for="Gallery.Position" min="0" class="form-control" />
+            <span asp-validation-for="Gallery.Position" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Add image</button>
+    </form>
+</section>
+
+<section class="mt-4" aria-labelledby="social-heading">
+    <h3 id="social-heading">Social links</h3>
+    @if (Model.SocialLinks.Count == 0)
+    {
+        <p>No social links yet.</p>
+    }
+    @foreach (var link in Model.SocialLinks)
+    {
+        <div class="border rounded p-3 mb-3">
+            <form asp-area="For_artists" asp-controller="Artists" asp-action="SaveSocialLink" asp-route-artistId="@Model.ArtistId" method="post">
+                <input type="hidden" name="Social.Id" value="@link.Id" />
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label" for="platform-@link.Id">Platform</label>
+                        <input id="platform-@link.Id" name="Social.Platform" value="@link.Platform" maxlength="50" required class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="url-@link.Id">URL</label>
+                        <input id="url-@link.Id" name="Social.Url" value="@link.Url" type="url" required class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="position-@link.Id">Position</label>
+                        <input id="position-@link.Id" name="Social.Position" value="@link.Position" type="number" min="0" required class="form-control" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-2">Save link</button>
+            </form>
+            <form asp-area="For_artists" asp-controller="Artists" asp-action="RemoveSocialLink" asp-route-artistId="@Model.ArtistId" method="post" class="mt-2">
+                <input type="hidden" name="linkId" value="@link.Id" />
+                <button type="submit" class="btn btn-outline-danger">Remove link</button>
+            </form>
+        </div>
+    }
+    <h4 class="h5">@(Model.Social.Id.HasValue ? "Correct social link" : "Add social link")</h4>
+    <form asp-area="For_artists" asp-controller="Artists" asp-action="SaveSocialLink" asp-route-artistId="@Model.ArtistId" method="post">
+        <input asp-for="Social.Id" type="hidden" />
+        <div class="mb-3">
+            <label asp-for="Social.Platform" class="form-label"></label>
+            <input asp-for="Social.Platform" placeholder="e.g. YouTube, Instagram" class="form-control" />
+            <span asp-validation-for="Social.Platform" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Social.Url" class="form-label">URL</label>
+            <input asp-for="Social.Url" type="url" placeholder="https://..." class="form-control" />
+            <span asp-validation-for="Social.Url" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Social.Position" class="form-label"></label>
+            <input asp-for="Social.Position" min="0" class="form-control" />
+            <span asp-validation-for="Social.Position" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Save social link</button>
+    </form>
+</section>
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
 }
