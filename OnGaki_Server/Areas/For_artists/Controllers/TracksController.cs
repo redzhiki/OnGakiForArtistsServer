@@ -7,6 +7,7 @@ using OnGaki_Server.Context;
 using OnGaki_Server.Helper;
 using OnGaki_Server.Infrastructure.Persistence;
 using OnGaki_Server.Infrastructure.Security.ArtistAccess;
+using OnGaki_Server.Services;
 
 namespace OnGaki_Server.Areas.For_artists.Controllers;
 
@@ -17,20 +18,20 @@ public class TracksController : Controller
     private readonly OnGakiDbContext _db;
     private readonly ICurrentArtist _currentArtist;
     private readonly ICurrentUser _currentUser;
-    private readonly IWebHostEnvironment _env;
+    private readonly UploadService _uploadService;
     private readonly ILogger<TracksController> _logger;
 
     public TracksController(
         OnGakiDbContext db,
         ICurrentArtist currentArtist,
         ICurrentUser currentUser,
-        IWebHostEnvironment env,
+        UploadService uploadService,
         ILogger<TracksController> logger)
     {
         _db = db;
         _currentArtist = currentArtist;
         _currentUser = currentUser;
-        _env = env;
+        _uploadService = uploadService;
         _logger = logger;
     }
 
@@ -81,8 +82,7 @@ public class TracksController : Controller
         var id = Guid.NewGuid();
         var extension = Path.GetExtension(model.Audio!.FileName).ToLowerInvariant();
         var relativePath = $"/uploads/tracks/{id:N}/audio{extension}";
-        var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
-        var path = Path.Combine(webRoot, "uploads", "tracks", id.ToString("N"), $"audio{extension}");
+        var path = Path.Combine(_uploadService.MediaRoot, "uploads", "tracks", id.ToString("N"), $"audio{extension}");
         var now = DateTime.UtcNow;
         var member = await _db.ArtistMembers.FirstOrDefaultAsync(u => u.UserId == _currentUser.Id && u.ArtistId == _currentArtist.Id);
         string sourceType = "uploaded_by_artist";
@@ -257,26 +257,27 @@ public class TracksController : Controller
         {
             return NotFound();
         }
-        var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
-        var root = Path.GetFullPath(Path.Combine(webRoot, "uploads", "tracks")) + Path.DirectorySeparatorChar;
+        var mediaRoot = _uploadService.MediaRoot;
+        var root = Path.GetFullPath(Path.Combine(mediaRoot, "uploads", "tracks")) + Path.DirectorySeparatorChar;
         string path;
         if (track.AudioPath.StartsWith("/uploads/tracks/", StringComparison.Ordinal))
         {
-            path = Path.GetFullPath(Path.Combine(webRoot, track.AudioPath.TrimStart('/')));
+            path = Path.GetFullPath(Path.Combine(mediaRoot, track.AudioPath.TrimStart('/')));
         }
         else if (track.AudioPath.StartsWith("App_Data/tracks/", StringComparison.Ordinal))
         {
-            // Read older uploads without changing existing database records.
-            // New uploads are always written to wwwroot/uploads.
-            root = Path.GetFullPath(Path.Combine(_env.ContentRootPath, "App_Data", "tracks")) + Path.DirectorySeparatorChar;
-            path = Path.GetFullPath(Path.Combine(_env.ContentRootPath, track.AudioPath));
+            // Legacy relative paths are also resolved inside shared media storage.
+            root = Path.GetFullPath(Path.Combine(mediaRoot, "App_Data", "tracks")) + Path.DirectorySeparatorChar;
+            path = Path.GetFullPath(Path.Combine(mediaRoot, track.AudioPath));
         }
         else
         {
             return NotFound();
         }
         var ext = Path.GetExtension(path).ToLowerInvariant();
-        if (!path.StartsWith(root, StringComparison.Ordinal) || ext is not (".mp3" or ".flac") || !System.IO.File.Exists(path))
+        var comparison = OperatingSystem.IsWindows()
+            ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (!path.StartsWith(root, comparison) || ext is not (".mp3" or ".flac") || !System.IO.File.Exists(path))
         {
             return NotFound();
         }

@@ -38,15 +38,15 @@ public interface IAlbumService
 public class AlbumService : IAlbumService
 {
     private readonly OnGakiDbContext _db;
-    private readonly IWebHostEnvironment _env;
+    private readonly UploadService _uploadService;
 
     public AlbumService(
         OnGakiDbContext db,
-        IWebHostEnvironment env
+        UploadService uploadService
     )
     {
         _db = db;
-        _env = env;
+        _uploadService = uploadService;
     }
 
     public async Task<Result<AlbumModel>> GetAlbumAsync(Guid albumId, Guid userId, CancellationToken cancellationToken = default)
@@ -209,11 +209,10 @@ public class AlbumService : IAlbumService
                 .Failure(404,
                 "The release haven't cover");
 
-        var webRoot = _env.WebRootPath
-            ?? Path.Combine(_env.ContentRootPath, "wwwwroot");
+        var mediaRoot = _uploadService.MediaRoot;
 
         var albumDirectory = Path.GetFullPath(
-            Path.Combine(webRoot, "uploads", "albums", albumId.ToString()))
+            Path.Combine(mediaRoot, "uploads", "albums", albumId.ToString()))
             + Path.DirectorySeparatorChar;
 
         var relativePath = album.CoverPath
@@ -221,7 +220,7 @@ public class AlbumService : IAlbumService
             .Replace('/', Path.DirectorySeparatorChar);
 
         var fullPath = Path.GetFullPath(
-            Path.Combine(webRoot, relativePath)
+            Path.Combine(mediaRoot, relativePath)
         );
 
         var comparison = OperatingSystem.IsWindows()

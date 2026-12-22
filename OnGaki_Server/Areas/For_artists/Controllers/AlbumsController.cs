@@ -9,6 +9,7 @@ using OnGaki_Server.Context;
 using OnGaki_Server.Helper;
 using SixLabors.ImageSharp;
 using Npgsql;
+using OnGaki_Server.Services;
 
 namespace OnGaki_Server.Areas.For_artists.Controllers
 {
@@ -19,20 +20,20 @@ namespace OnGaki_Server.Areas.For_artists.Controllers
         private readonly OnGakiDbContext _db;
         private readonly ICurrentUser _currentUser;
         private readonly ICurrentArtist _currentArtist;
-        private readonly IWebHostEnvironment _env;
         private readonly ILogger<AlbumsController> _logger;
+        private readonly UploadService _uploadService;
 
         public AlbumsController(OnGakiDbContext db, 
             ICurrentUser currentUser,
             ICurrentArtist currentArtist,
-            IWebHostEnvironment env,
-            ILogger<AlbumsController> logger)
+            ILogger<AlbumsController> logger,
+            UploadService uploadService)
         {
             _db = db;
             _currentUser = currentUser;
             _currentArtist = currentArtist;
-            _env = env;
             _logger = logger;
+            _uploadService = uploadService;
         }
 
         private IQueryable<Album> ManagedAlbums() => _db.Albums.Where(a =>
@@ -93,7 +94,7 @@ namespace OnGaki_Server.Areas.For_artists.Controllers
         }
 
         private string CoverFilePath(Guid id, string fileName) => Path.Combine(
-            _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"),
+            _uploadService.MediaRoot,
             "uploads", "albums", id.ToString(), fileName);
 
         private void DeleteNewCover(string? path)

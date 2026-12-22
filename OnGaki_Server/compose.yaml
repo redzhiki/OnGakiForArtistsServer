@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ongaki
+      POSTGRES_USER: ongaki
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ongaki -d ongaki"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  artists:
+    build: ./artists
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__Endpoints__Https__Url: http://0.0.0.0:8081
+      ConnectionStrings__OnGaki: ${DATABASE_CONNECTION}
+      AuthSettings__SecretKey: ${JWT_SECRET}
+      MediaStorage__RootPath: /data/media
+    volumes:
+      - media_data:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./api
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__Endpoints__Https__Url: http://0.0.0.0:8080
+      ConnectionStrings__OnGaki: ${DATABASE_CONNECTION}
+      AuthSettings__SecretKey: ${JWT_SECRET}
+      MediaStorage__RootPath: /data/media
+      PublicServerUrl: http://localhost:8080
+    volumes:
+      - media_data:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  media_data:

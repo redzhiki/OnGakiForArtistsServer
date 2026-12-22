@@ -7,6 +7,7 @@ using OnGaki_Server.Checker;
 using OnGaki_Server.Infrastructure.Persistence;
 using OnGaki_Server.Context;
 using Microsoft.EntityFrameworkCore;
+using OnGaki_Server.Services;
 
 namespace OnGaki_Server.Areas.For_artists.Controllers
 {
@@ -17,18 +18,18 @@ namespace OnGaki_Server.Areas.For_artists.Controllers
         private readonly OnGakiDbContext _db;
         private readonly ICurrentArtist _currentArtist;
 
-        private readonly IWebHostEnvironment _env;
+        private readonly UploadService _uploadService;
         private readonly ILogger<ArtistsController> _logger;
 
         public ArtistsController(
             OnGakiDbContext db,
             ICurrentArtist currentArtist,
-            IWebHostEnvironment env,
+            UploadService uploadService,
             ILogger<ArtistsController> logger)
         {
             _db = db;
             _currentArtist = currentArtist;
-            _env = env;
+            _uploadService = uploadService;
             _logger = logger;
         }
 

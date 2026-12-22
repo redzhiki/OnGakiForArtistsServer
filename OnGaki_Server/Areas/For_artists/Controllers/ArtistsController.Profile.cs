@@ -33,7 +33,7 @@ public partial class ArtistsController
         {
             ModelState.AddModelError("Profile.Slug", "This slug is already in use.");
         }
-        var avatar = await PrepareImage(input.Avatar, "Profile.Avatar", 1, 1);
+        var avatar = await PrepareImage(input.Avatar, "Profile.Avatar");
         var header = await PrepareImage(input.Header, "Profile.Header");
         if (!ModelState.IsValid)
         {
@@ -248,9 +248,8 @@ public partial class ArtistsController
 
     private async Task<string> StoreImage(byte[] image, string kind, List<string> createdFiles)
     {
-        var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
         var fileName = $"{kind}-{Guid.NewGuid():N}.png";
-        var folder = Path.Combine(webRoot, "uploads", "artists", _currentArtist.Id.ToString());
+        var folder = Path.Combine(_uploadService.MediaRoot, "uploads", "artists", _currentArtist.Id.ToString());
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, fileName);
         createdFiles.Add(path);

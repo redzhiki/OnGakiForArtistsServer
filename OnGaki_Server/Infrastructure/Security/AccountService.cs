@@ -10,7 +10,7 @@ namespace OnGaki_Server.Infrastructure.Security
 
         public async Task<Result<User>> ValidateUser(string email, string password)
         {
-            var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
+             var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
 
             if (user == null) return Result<User>.Failure(404, "Email or password is invalid");
 

@@ -364,3 +364,7 @@ FodyWeavers.xsd
 # Uploaded audio (runtime data)
 **/wwwroot/uploads/tracks/
 **/App_Data/tracks/
+
+.env
+.env.*
+!.env.example
